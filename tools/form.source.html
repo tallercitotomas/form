@@ -218,7 +218,7 @@ function animate(){
   live.forEach(o=>{const an=A[EX[o.id]?.a||o.id];if(an&&an.poses.length>1)o.g.innerHTML=poseSVG(poseAt(an,ms))});
   raf=live.length?requestAnimationFrame(animate):0;
 }
-function mount(el,id){el.innerHTML=figure(id);const g=el.querySelector("g");live.push({el,g,id});if(!raf&&!matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(animate)}
+function mount(el,id){el.innerHTML=figure(id);const g=el.querySelector("g");live.push({el,g,id});if(!raf)raf=requestAnimationFrame(animate)}
 
 /* ---------- exercises ---------- */
 const EX={
