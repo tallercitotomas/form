@@ -296,6 +296,7 @@ const GRIPS=["Wide grip","Shoulder-width grip","Neutral grip"];
 function norm(){if(S.levels)TRACKS.forEach(t=>{if(typeof S.levels[t.k]!=="number")S.levels[t.k]=START.intermediate[t.k]})}
 
 const STANDALONE=!window.claude;
+let restart=false;
 let S={levels:null,log:[]},D=null,tab="today",ref=null,saving=Promise.resolve(),mode="local",note="",lastUps=null;
 const $=s=>document.querySelector(s);
 const app=$("#app"),ov=$("#overlay");
@@ -377,6 +378,8 @@ function vProgress(){
   TRACKS.forEach(t=>{const L=lvl(t.k);
     h+=`<div class="item"><div class="row">${ico(L.id)}<div class="grow"><div class="ex">${L.name}</div><div class="meta">${t.name} · ${L.l+1}/${t.lv.length}${L.l+1<t.lv.length?" · next: "+EX[t.lv[L.l+1][0]].n:" · top"}</div></div><button class="step" data-lv="${t.k}:-1" ${L.l<=0?"disabled":""} aria-label="Easier">‹</button><button class="step" data-lv="${t.k}:1" ${L.l>=t.lv.length-1?"disabled":""} aria-label="Harder">›</button></div>${ladder(t,L.l)}</div>`});
   h+=`</div>`;
+  h+=restart?`<h2>Starting point</h2><div class="card" style="padding:14px 16px"><div class="meta">Resets all six levels. Your history stays.</div><div class="chips" style="margin-top:12px">${["beginner","intermediate","advanced"].map(k=>`<button class="chip" data-restart="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b></button>`).join("")}</div><button class="ghost" id="restartNo">Cancel</button></div>`
+    :`<button class="ghost" id="restartGo">Change starting point</button>`;
   if(STANDALONE)h+=`<h2>Backup</h2><div class="card" style="padding:14px 16px"><div class="meta">Your data lives only on this phone. Export a backup now and then.</div><div class="sets"><button class="set" id="exp">Export</button><label class="set" style="display:grid;place-items:center;cursor:pointer">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div></div>`;
   return h;
 }
@@ -498,6 +501,9 @@ function finish(){
 app.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.info){openInfo(b.dataset.info);return}
+  if(b.id==="restartGo"){restart=true;render();return}
+  if(b.id==="restartNo"){restart=false;render();return}
+  if(b.dataset.restart){S.levels={...START[b.dataset.restart]};restart=false;save();note="Levels set to "+b.dataset.restart+".";render();return}
   if(b.dataset.start){S.levels={...START[b.dataset.start]};save();render();return}
   if(b.id==="go"){lastUps=null;startPlayer();return}
   if(b.dataset.set){const[k,i]=b.dataset.set.split(":"),L=lvl(k),sets=D.ex[k];
@@ -512,7 +518,7 @@ app.addEventListener("click",ev=>{
 app.addEventListener("change",async ev=>{if(ev.target.id!=="imp")return;const f=ev.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.log))throw 0;S={levels:d.levels||null,log:d.log};norm();save();note="Backup imported: "+S.log.length+" sessions."}catch(e){note="That file isn't a Form backup."}render()});
 if(STANDALONE)try{navigator.storage?.persist?.()}catch(e){}
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;window.scrollTo(0,0);render()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;restart=false;note="";window.scrollTo(0,0);render()});
 
 /* ---------- boot ---------- */
 const cached=ls("form-state");if(cached&&cached.log)S=cached;norm();
