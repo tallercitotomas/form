@@ -194,6 +194,8 @@ button.pressing,label.set.pressing{transform:scale(.96);transition:transform .16
 .eqt[aria-pressed=true] .eqchk{background:var(--go);border-color:var(--go);scale:1}
 .eqt[aria-pressed=true] .eqchk::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
 /* no zoom, no rubber-band leaking behind overlays */
+/* iOS home-screen apps size the page without the status bar on short pages, which lifts bottom-fixed bars; fill the full screen instead */
+html{min-height:calc(100% + env(safe-area-inset-top,0px))}body{min-height:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea,.cues,.pcue{-webkit-user-select:text;user-select:text}
