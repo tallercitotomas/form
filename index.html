@@ -29,8 +29,9 @@ button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
 .date{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:18px;display:flex;justify-content:space-between}
 .gearbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;pointer-events:none;z-index:6}
 .gearbar .in{max-width:560px;margin:0 auto;display:flex;justify-content:flex-end;padding:0 max(5vw,16px)}
-.gear{pointer-events:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--go);background:var(--card);border:1px solid var(--line)}
-.gear svg{width:20px;height:20px}
+.gear{pointer-events:auto;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--go)}
+.gear svg{width:24px;height:24px;transition:rotate var(--tb) var(--bouncy)}
+.gear.pressing svg{rotate:45deg}
 .date{padding-right:52px}
 .page{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
 .page .in{max-width:560px;margin:0 auto}
@@ -99,9 +100,11 @@ h2 small{font-size:12px;color:var(--sub);font-weight:400;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px}
 .stat b{display:block;font-family:Doto,monospace;font-size:40px;font-weight:900;line-height:1}
 .stat span{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;background:var(--ink);border-radius:30px;z-index:5;width:min(360px,calc(100% - 32px))}
-.tabs button{flex:1;height:42px;border-radius:26px;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
-.tabs button[aria-current=true]{color:var(--ink);background:var(--bg)}
+.tabs{position:fixed;left:0;right:0;margin-inline:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:30px;z-index:5;width:min(360px,calc(100% - 32px));transform-origin:50% 100%}
+.tabs button{flex:1;height:42px;border-radius:26px;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;z-index:1;background:none}
+.tabs button[aria-current=true]{color:var(--onink)}
+.tabind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:26px;background:var(--ink);translate:calc(var(--ti,0)*(100% + 4px)) 0;transition:translate var(--tb) var(--bouncy),scale var(--tn) var(--snappy)}
+.tabind.moving{scale:1.14 .9;transition:translate var(--tb) var(--bouncy),scale .14s ease-out}
 .note{font-size:12px;color:var(--sub);text-align:center;margin-top:18px}
 .toast{background:var(--card);border:1px solid var(--go);border-radius:20px;padding:14px 16px;margin-bottom:12px}
 .up{color:var(--go);font-weight:700;font-family:"Space Mono",monospace;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
@@ -144,11 +147,64 @@ h2 small{font-size:12px;color:var(--sub);font-weight:400;white-space:nowrap}
 .restmode .pbtns .main{background:var(--go);border-color:var(--go);color:#fff}
 .pnext{text-align:center;color:var(--sub);font-size:12px;margin-top:12px;min-height:18px}
 .sum{flex:1;overflow:auto;margin-top:10px}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* motion: spring curves (bouncy / smooth / snappy) sampled into linear() */
+:root{--bouncy:linear(0.0,0.0277,0.0994,0.1996,0.3155,0.4367,0.5556,0.6664,0.7655,0.8507,0.9212,0.9772,1.0195,1.0496,1.0691,1.0798,1.0835,1.0818,1.0762,1.0681,1.0585,1.0484,1.0384,1.029,1.0206,1.0134,1.0073,1.0025,0.9988,0.9961,0.9944,0.9934,0.993,0.9931,0.9936,0.9942,0.995,0.9958,0.9967,0.9975,1);--smooth:linear(0.0,0.0197,0.0686,0.1348,0.2099,0.288,0.3652,0.439,0.5078,0.5709,0.6279,0.6788,0.7238,0.7634,0.798,0.828,0.8539,0.8762,0.8954,0.9117,0.9256,0.9375,0.9475,0.956,0.9631,0.9692,0.9742,0.9785,0.9821,0.9851,0.9876,0.9897,0.9914,0.9929,0.9941,0.9951,0.9959,0.9966,0.9972,0.9977,1);--snappy:linear(0.0,0.0182,0.0656,0.1325,0.2115,0.2965,0.383,0.4675,0.5477,0.622,0.6894,0.7493,0.8018,0.847,0.8854,0.9173,0.9436,0.9647,0.9813,0.9941,1.0037,1.0105,1.0152,1.0181,1.0195,1.0199,1.0195,1.0186,1.0172,1.0156,1.0139,1.0122,1.0105,1.0089,1.0075,1.0061,1.0049,1.0039,1.003,1.0022,1);--tb:.79s;--ts:.6s;--tn:.42s;
+ --glass:light-dark(rgba(255,255,255,.58),rgba(40,40,40,.55));--glass-edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--glass-shade:light-dark(rgba(0,0,0,.10),rgba(0,0,0,.55))}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 -1px 1px rgba(0,0,0,.04),0 10px 30px var(--glass-shade)}
+.tabs{transition:scale var(--tb) var(--bouncy),translate var(--tb) var(--bouncy)}
+.tabs.mini{scale:.86;translate:0 6px}
+button,label.set{transition:transform var(--tb) var(--bouncy),background-color .3s,color .3s,border-color .3s,opacity .3s;-webkit-user-select:none;user-select:none}
+button.pressing,label.set.pressing{transform:scale(.96);transition:transform .16s ease-out,background-color .3s,color .3s}
+.glass.pressing,.tabs button.pressing,.seg button.pressing{transform:scale(1.06)}
+.cta,.start,.pbtns button,.chip,.set,.eqt,.how,.x,.step{position:relative;overflow:hidden}
+.cta::after,.start::after,.pbtns button::after,.chip::after,.set::after,.eqt::after,.how::after,.x::after,.step::after,.tabs button::after,.seg button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(140px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.38),transparent 60%);opacity:0;transition:opacity .5s ease}
+.pressing::after{opacity:1;transition-duration:.08s}
+.seg{position:relative}
+.seg button{position:relative;z-index:1;background:none}
+.seg button[aria-pressed=true]{background:none}
+.segind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1)*4px)/var(--n));border-radius:17px;background:var(--ink);translate:calc(var(--i,0)*(100% + 4px)) 0;transition:translate var(--tb) var(--bouncy),scale var(--tn) var(--snappy)}
+.segind.moving{scale:1.12 .88;transition:translate var(--tb) var(--bouncy),scale .14s ease-out}
+.knob::after{transition:left var(--tb) var(--bouncy),transform var(--tb) var(--bouncy),background .3s,box-shadow .3s}
+.tog.pressing .knob::after{transform:scale(1.45,1.3);background:rgba(255,255,255,.7);box-shadow:0 2px 10px rgba(0,0,0,.25),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.tog.pressing{transform:none}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes pageIn{from{opacity:0;transform:translateY(36px) scale(.97)}}
+@keyframes pageOut{to{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.veil{animation:fadeIn .35s ease both}
+.sheet{animation:sheetUp var(--ts) var(--smooth) both}
+.veil.out{animation:fadeOut .28s ease both}
+.veil.out .sheet{animation:sheetDown .3s cubic-bezier(.4,0,1,1) both}
+.page.enter,.player.enter{animation:pageIn var(--ts) var(--smooth) both}
+.page.out,.player.out{animation:pageOut .26s cubic-bezier(.4,0,1,1) both}
+.player .pfig svg,.player .pname,.player .pcue,.player .count,.player .unit{animation:rise .55s var(--smooth) both}
+.player .pname{animation-delay:.04s}.player .pcue{animation-delay:.07s}.player .count{animation-delay:.1s}.player .unit{animation-delay:.12s}
+#app.swap{animation:rise .5s var(--smooth) both}
+.toast{animation:pop var(--tb) var(--bouncy) both}
+.bar i{transition:background .4s}
+.rm *,.rm *::before,.rm *::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}
+/* equipment tiles */
+.eqgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eqgrid .eqt:last-child:nth-child(odd){grid-column:1/-1}
+.eqt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px 14px;display:flex;flex-direction:column;gap:2px}
+.eqt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.eqfig{height:78px;border-radius:14px;background:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:7px 7px;display:grid;place-items:center;color:var(--ink);margin-bottom:8px}
+.eqfig svg{height:58px;width:auto;max-width:68%}
+.eqfig path,.eqfig line,.eqfig circle,.eqfig rect{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.eqfig .fl{stroke:var(--sub);stroke-width:1.2;stroke-dasharray:1 4}
+.eqt .ex{font-size:15px}
+.eqt .meta{font-size:11px;line-height:1.35}
+.eqchk{position:absolute;top:18px;right:20px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);scale:.85;transition:scale var(--tb) var(--bouncy),background .25s,border-color .25s}
+.eqt[aria-pressed=true] .eqchk{background:var(--go);border-color:var(--go);scale:1}
+.eqt[aria-pressed=true] .eqchk::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
 </style>
 
 <div class="wrap" id="app"></div>
-<nav class="tabs" id="tabs">
+<nav class="tabs glass" id="tabs"><i class="tabind" aria-hidden="true"></i>
   <button data-tab="today" aria-current="true">Today</button>
   <button data-tab="progress">Progress</button>
   <button data-tab="history">History</button>
@@ -344,6 +400,14 @@ const NEED={hang:"bar",scappull:"bar",negpull:"bar",pullup:"bar",c2b:"bar",arche
 const has=id=>!NEED[id]||!!(S.eq&&S.eq[NEED[id]]);
 function lad(k){const t=TK[k];let lv=t.lv,key=k,name=t.name;const avail=l=>l.map((L,i)=>({i,L})).filter(o=>has(o.L[0]));let av=avail(lv);
   if(!av.length&&t.alt){lv=t.alt.lv;key=k+"Alt";name=t.alt.name;av=avail(lv)}return{t,lv,key,name,av}}
+const EQSVG={
+ bar:`<svg viewBox="0 0 80 50"><path d="M6 4h12M62 4h12M12 4v14M68 4v14"/><path d="M4 18h72" style="stroke-width:3.4"/></svg>`,
+ handles:`<svg viewBox="0 0 80 50"><path d="M4 10h72" style="stroke-width:3.4"/><path d="M28 10v6M52 10v6M24 16h8M48 16h8"/><path d="M28 18v22M52 18v22" style="stroke-width:3.4"/></svg>`,
+ dips:`<svg viewBox="0 0 80 50"><path class="fl" d="M2 47h76"/><path d="M8 20h40M30 12h44" style="stroke-width:3.4"/><path d="M12 20v27M44 20v27M34 12v8M70 12v35"/></svg>`,
+ low:`<svg viewBox="0 0 80 50"><path d="M16 3h48"/><path d="M30 3v22M50 3v22"/><circle cx="30" cy="32" r="7"/><circle cx="50" cy="32" r="7"/></svg>`,
+ bench:`<svg viewBox="0 0 80 50"><path class="fl" d="M2 47h76"/><rect x="8" y="20" width="64" height="9" rx="2"/><path d="M14 29v18M66 29v18M14 40h52"/></svg>`
+};
+const eqTile=(kind,e,on)=>`<button class="eqt" data-${kind}="${e.k}" aria-pressed="${!!on}"><span class="eqfig">${EQSVG[e.k]}</span><span class="ex">${e.n}</span><span class="meta">${e.m}</span><span class="eqchk"></span></button>`;
 const blockName=b=>b.alt&&lad(b.k).key.endsWith("Alt")?b.alt:b.name;
 const gripList=()=>["Wide grip","Shoulder-width grip",S.eq?.handles?"Neutral grip":"Close grip"];
 
@@ -406,7 +470,7 @@ function vToday(){
       <p class="note">You can fine-tune every level later in Progress.</p>`;
   if(!S.eq){
     if(!eqSel)eqSel=Object.fromEntries(EQ.map(e=>[e.k,S.log.length>0]));
-    return `<div class="date">${dt}</div><h1>What do you have?</h1><div class="card">${EQ.map(e=>togRow("eqs",e.k,e.n,e.m,eqSel[e.k])).join("")}</div>
+    return `<div class="date">${dt}</div><h1>What do you have?</h1><div class="eqgrid">${EQ.map(e=>eqTile("eqs",e,eqSel[e.k])).join("")}</div>
       <p class="note">Floor and a wall are always assumed. Exercises are picked from what you check; change it any time in Settings.</p><button class="cta" id="eqDone">Continue</button>`;
   }
   const doneToday=S.log.some(e=>e.d===today());
@@ -454,12 +518,16 @@ function vHistory(){
 }
 function render(){
   app.innerHTML=(tab==="today"?vToday():tab==="progress"?vProgress():vHistory())+(note||(mode==="local"&&!STANDALONE)?`<p class="note">${note||"Saved on this device only."}</p>`:"");
-  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab));
+  const tb=[...document.querySelectorAll("#tabs button")];tb.forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab));
+  const ti=tb.findIndex(b=>b.dataset.tab===tab),tn=$("#tabs");if(tn.style.getPropertyValue("--ti")!==String(ti)){tn.style.setProperty("--ti",ti);const ind=tn.querySelector(".tabind");ind.classList.add("moving");setTimeout(()=>ind.classList.remove("moving"),150)}
 }
 
 function togRow(kind,k,name,meta,on){return `<button class="tog" data-${kind}="${k}" aria-pressed="${!!on}"><span class="grow"><span class="ex" style="display:block">${name}</span>${meta?`<span class="meta">${meta}</span>`:""}</span><span class="knob"></span></button>`}
-const segRow=(kind,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-${kind}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</div>`;
-function applyTheme(){const t=S.prefs?.theme,r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(STANDALONE)delete r.dataset.theme}
+const segRow=(kind,opts,cur)=>{const i=Math.max(0,opts.findIndex(o=>String(o[0])===String(cur)));return `<div class="seg" style="--n:${opts.length};--i:${i}"><i class="segind" aria-hidden="true"></i>${opts.map(([v,l])=>`<button data-${kind}="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</div>`};
+function segPick(b){const sg=b.parentElement,bs=[...sg.querySelectorAll("button")],i=bs.indexOf(b),ind=sg.querySelector(".segind");bs.forEach(x=>x.setAttribute("aria-pressed",x===b));sg.style.setProperty("--i",i);if(ind){ind.classList.add("moving");setTimeout(()=>ind.classList.remove("moving"),150)}}
+function flip(b,on){b.setAttribute("aria-pressed",!!on)}
+function applyMotion(){const m=S.prefs?.motion,r=m==="reduced"||(m!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches);document.documentElement.classList.toggle("rm",r)}
+function applyTheme(){applyMotion();const t=S.prefs?.theme,r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(STANDALONE)delete r.dataset.theme}
 function vSettings(){
   const P=S.profile||{},Q=S.prefs||{};
   let h=`<div class="in"><div class="phead"><h1 style="margin:0">Settings</h1><button class="x" id="sClose" aria-label="Close">✕</button></div>
@@ -467,13 +535,14 @@ function vSettings(){
     <div class="field"><label for="sName">Name</label><input id="sName" type="text" autocomplete="given-name" maxlength="30" placeholder="Optional" value="${esc(P.name)}"></div>
     <div class="field"><label for="sW">Bodyweight</label><input id="sW" type="number" inputmode="decimal" min="0" step="0.1" placeholder="—" value="${Number(P.w)>0?Number(P.w):""}">${segRow("unit",[["kg","kg"],["lb","lb"]],P.u||"kg")}</div>
   </div><p class="note" style="text-align:left;margin-top:6px">Bodyweight is saved with each workout. In calisthenics it is the load, so it helps explain a stall.</p>
-  <h2>Appearance</h2><div class="card" style="padding:12px">${segRow("theme",[["system","System"],["light","Light"],["dark","Dark"]],Q.theme||"system")}</div>
+  <h2>Appearance</h2><div class="card"><div class="field"><label>Theme</label>${segRow("theme",[["system","Auto"],["light","Light"],["dark","Dark"]],Q.theme||"system")}</div>
+    <div class="field"><label>Motion</label>${segRow("motion",[["system","Auto"],["full","Full"],["reduced","Less"]],Q.motion||"system")}</div></div>
   <h2>Workout</h2><div class="card">${togRow("voice","1","Voice","Says each exercise out loud",voiceOn)}
     <div class="field"><label>Rest between rounds</label>${segRow("rest",[[30,"30 s"],[45,"45 s"],[60,"60 s"]],restSec())}</div></div>
-  <h2>Equipment</h2><div class="card">${EQ.map(e=>togRow("eq",e.k,e.n,e.m,S.eq?.[e.k])).join("")}</div>
+  <h2>Equipment</h2><div class="eqgrid">${EQ.map(e=>eqTile("eq",e,S.eq?.[e.k])).join("")}</div>
   <h2>Level</h2><div class="card" style="padding:14px 16px">`;
-  h+=restart?`<div class="meta">Resets all levels. Your history stays.</div><div class="chips" style="margin-top:12px">${["beginner","intermediate","advanced"].map(k=>`<button class="chip" data-restart="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b></button>`).join("")}</div><button class="ghost" id="restartNo">Cancel</button>`
-    :`<div class="row"><div class="grow meta">Fine-tune each track in Progress.</div><button class="set" style="flex:none;padding:0 16px" id="restartGo">Change starting point</button></div>`;
+  h+=restart?`<div class="chips">${["beginner","intermediate","advanced"].map(k=>`<button class="chip" data-restart="${k}"><b>${k[0].toUpperCase()+k.slice(1)}</b></button>`).join("")}</div><button class="ghost" id="restartNo">Cancel</button>`
+    :`<button class="set" style="width:100%;flex:none" id="restartGo">Change level</button>`;
   h+=`</div><h2>Data</h2><div class="card" style="padding:14px 16px">`;
   if(STANDALONE)h+=`<div class="meta">Your data lives only on this phone. Export a backup now and then.</div><div class="sets"><button class="set" id="exp">Export</button><label class="set" style="display:grid;place-items:center;cursor:pointer">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div>`;
   h+=`<div class="sets"><button class="set ${wipe?"danger":""}" id="wipe">${wipe?"Tap again to erase everything":"Erase all data"}</button></div></div>
@@ -481,22 +550,25 @@ function vSettings(){
   return h;
 }
 const sEl=$("#settings");
-function renderSettings(){if(!setOpen){sEl.innerHTML="";return}const y=sEl.firstChild?.scrollTop||0;sEl.innerHTML=`<div class="page">${vSettings()}</div>`;sEl.firstChild.scrollTop=y}
-$("#gear").onclick=()=>{setOpen=true;restart=false;wipe=false;renderSettings()};
+function renderSettings(enter){if(!setOpen){sEl.innerHTML="";return}const y=sEl.firstChild?.scrollTop||0;sEl.innerHTML=`<div class="page${enter?" enter":""}">${vSettings()}</div>`;sEl.firstChild.scrollTop=y}
+function closeSettings(){const pg=sEl.firstChild;setOpen=false;render();if(!pg){return}pg.classList.add("out");setTimeout(()=>{if(!setOpen)sEl.innerHTML=""},260)}
+$("#gear").onclick=()=>{setOpen=true;restart=false;wipe=false;renderSettings(true)};
 sEl.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   S.prefs=S.prefs||{};S.profile=S.profile||{};
-  if(b.id==="sClose"){setOpen=false;renderSettings();render();return}
-  if(b.dataset.theme){S.prefs.theme=b.dataset.theme;applyTheme();save()}
-  else if(b.dataset.rest){S.prefs.rest=Number(b.dataset.rest);save()}
-  else if(b.dataset.unit){S.profile.u=b.dataset.unit;save()}
-  else if(b.dataset.voice){voiceOn=!voiceOn;try{localStorage.setItem("form-voice",voiceOn?"on":"off")}catch(e){}}
-  else if(b.dataset.eq){S.eq={...(S.eq||{})};S.eq[b.dataset.eq]=!S.eq[b.dataset.eq];save()}
+  if(b.id==="sClose"){closeSettings();return}
+  if(b.dataset.theme){segPick(b);S.prefs.theme=b.dataset.theme;applyTheme();save();return}
+  if(b.dataset.motion){segPick(b);S.prefs.motion=b.dataset.motion;applyMotion();save();return}
+  if(b.dataset.rest){segPick(b);S.prefs.rest=Number(b.dataset.rest);save();return}
+  if(b.dataset.unit){segPick(b);S.profile.u=b.dataset.unit;save();return}
+  if(b.dataset.voice){voiceOn=!voiceOn;flip(b,voiceOn);try{localStorage.setItem("form-voice",voiceOn?"on":"off")}catch(e){}return}
+  if(b.dataset.eq){S.eq={...(S.eq||{})};S.eq[b.dataset.eq]=!S.eq[b.dataset.eq];flip(b,S.eq[b.dataset.eq]);save();return}
+  if(false){}
   else if(b.id==="restartGo"){restart=true}
   else if(b.id==="restartNo"){restart=false}
   else if(b.dataset.restart){S.levels={...START[b.dataset.restart]};restart=false;save();note="Levels set to "+b.dataset.restart+".";}
   else if(b.id==="exp"){exportData();return}
-  else if(b.id==="wipe"){if(!wipe){wipe=true}else{S={levels:null,log:[],prefs:S.prefs};D=newDraft();keepDraft();eqSel=null;wipe=false;save();setOpen=false;applyTheme();renderSettings();render();return}}
+  else if(b.id==="wipe"){if(!wipe){wipe=true}else{S={levels:null,log:[],prefs:S.prefs};D=newDraft();keepDraft();eqSel=null;wipe=false;save();applyTheme();closeSettings();return}}
   else return;
   renderSettings();
 });
@@ -516,7 +588,7 @@ function openInfo(id){
   const x=EX[id];
   const el=document.createElement("div");el.className="veil";
   el.innerHTML=`<div class="sheet" role="dialog" aria-label="${x.n}"><div class="grab"></div><div class="bigfig dots"></div><div class="row" style="margin-top:14px"><div class="grow pname" style="font-size:24px">${x.n}</div><button class="x" data-close aria-label="Close">✕</button></div><ol class="cues">${x.c.map(c=>`<li>${c}</li>`).join("")}</ol></div>`;
-  el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-close]"))el.remove()});
+  el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-close]")){el.classList.add("out");setTimeout(()=>el.remove(),300)}});
   document.body.appendChild(el);mount(el.querySelector(".bigfig"),id);
 }
 
@@ -541,7 +613,7 @@ function showStep(){
   const title=s.kind==="rest"?(s.ready?"Get ready":"Rest"):stepTitle(s);
   const sub=s.kind==="rest"?("Up next: "+stepTitle(nextWork(PL.i))):(s.k?"Level "+(lvl(s.k).l+1)+" · "+EX[s.id].c[0]:EX[s.id].c[0]);
   const isReps=s.kind==="work"&&s.reps;
-  ov.innerHTML=`<div class="player ${s.kind==="rest"?"restmode":""}"><div class="pin">
+  ov.innerHTML=`<div class="player ${s.kind==="rest"?"restmode":""}${PL.i===0&&!PL.shown?" enter":""}"><div class="pin">
    <div class="ptop"><button class="x" id="pClose" aria-label="End workout">✕</button><div class="bar">${segs()}</div><button class="vox" id="pVox" aria-pressed="${voiceOn}">VOICE</button></div>
    <div class="plabel"><span>${sect}</span><span>${String(PL.i+1).padStart(2,"0")}/${PL.steps.length}</span></div>
    <div class="pfig dots ${s.kind==="rest"?"rest":""}" id="pFig"></div>
@@ -551,7 +623,7 @@ function showStep(){
    <div class="pbtns">${isReps?`<button id="pSkip">Skip</button><button class="main" id="pNext">Done · Next</button>`:s.kind==="rest"?`<button id="pAdd">+15 s</button><button class="main" id="pSkip">Skip rest</button>`:`<button id="pSkip">Skip</button><button class="main" id="pPause">Pause</button>`}</div>
    <div class="pnext">${s.kind==="work"&&nx?"Next: "+stepTitle(nx):""}</div>
   </div></div>`;
-  if(showId)mount($("#pFig"),showId);
+  PL.shown=1;if(showId)mount($("#pFig"),showId);
   announce(s);
   if(showId)$("#pFig").appendChild(Object.assign(document.createElement("button"),{className:"how",textContent:"How to",onclick:()=>openInfo(showId)}));
 }
@@ -582,7 +654,7 @@ function showDone(){
    <h1 style="margin-top:22px">Workout complete</h1><div class="sum"><div class="card">${rows}</div></div>
    <button class="cta" id="pSave">Save workout</button></div></div>`;
 }
-function closePlayer(){clearInterval(iv);PL=null;ov.innerHTML="";try{wake?.release()}catch(e){};render()}
+function closePlayer(){clearInterval(iv);PL=null;try{wake?.release()}catch(e){};render();const pl=ov.firstChild;if(!pl){return}pl.classList.add("out");setTimeout(()=>{if(!PL)ov.innerHTML=""},260)}
 ov.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!PL)return;const s=PL.steps[PL.i];
   if(b.dataset.info){openInfo(b.dataset.info);return}
@@ -613,7 +685,7 @@ function finish(){
 app.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.info){openInfo(b.dataset.info);return}
-  if(b.dataset.eqs){eqSel[b.dataset.eqs]=!eqSel[b.dataset.eqs];render();return}
+  if(b.dataset.eqs){eqSel[b.dataset.eqs]=!eqSel[b.dataset.eqs];flip(b,eqSel[b.dataset.eqs]);return}
   if(b.id==="eqDone"){S.eq={...eqSel};save();window.scrollTo(0,0);render();return}
   if(b.dataset.start){S.levels={...START[b.dataset.start]};save();render();return}
   if(b.id==="go"){lastUps=null;startPlayer();return}
@@ -626,7 +698,14 @@ app.addEventListener("click",ev=>{
   keepDraft();render();
 });
 if(STANDALONE)try{navigator.storage?.persist?.()}catch(e){}
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;restart=false;note="";window.scrollTo(0,0);render()});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{if(tab===b.dataset.tab)return;tab=b.dataset.tab;restart=false;note="";window.scrollTo(0,0);render();app.classList.remove("swap");void app.offsetWidth;app.classList.add("swap");$("#tabs").classList.remove("mini")});
+/* press feedback: scale + light that follows the finger */
+let pressedEl=null;
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,label.set");if(!b||b.disabled)return;const r=b.getBoundingClientRect();b.style.setProperty("--x",(e.clientX-r.left)+"px");b.style.setProperty("--y",(e.clientY-r.top)+"px");b.classList.add("pressing");pressedEl=b},{passive:true});
+const unpress=()=>{if(pressedEl){pressedEl.classList.remove("pressing");pressedEl=null}};
+["pointerup","pointercancel","dragstart"].forEach(t=>document.addEventListener(t,unpress,{passive:true}));
+let lastY=0;addEventListener("scroll",()=>{const y=scrollY;if(Math.abs(y-lastY)>4){$("#tabs").classList.toggle("mini",y>lastY&&y>80);lastY=y}unpress()},{passive:true});
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",applyMotion);
 
 /* ---------- boot ---------- */
 const cached=ls("form-state");if(cached&&cached.log)S=clean(cached);norm();applyTheme();
